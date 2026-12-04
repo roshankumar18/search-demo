@@ -4,11 +4,19 @@ import type { CatalogSearchProduct } from "../types/catalog-search";
 import * as mock from "../mock";
 
 const env = import.meta.env;
-const platform = (env.VITE_PLATFORM_URL || "http://localhost:3000").replace(/\/$/, "");
+const platform = (env.VITE_PLATFORM_URL || "https://platform.gethelium.co").replace(/\/$/, "");
 /** Brand from the page URL (#/platform?brand=x), else VITE_BRAND, else dr-sheths. */
 export const brand = (): string =>
   new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("brand")?.trim() || env.VITE_BRAND || "dr-sheths";
-export const MOCK = env.VITE_MOCK === "1" || !env.VITE_KEY_SEARCH;
+/** Signed per-route keys for dr-sheths (browser-safe: brand-scoped, origin-checked, rate-limited). Env vars still override. */
+const KEYS = {
+  search: env.VITE_KEY_SEARCH || "hbIhoEtZ1rRlueUTIcwisf",
+  suggest: env.VITE_KEY_SUGGEST || "tlAcus7nyZIOOqLRx7Oih6",
+  visitor: env.VITE_KEY_VISITOR || "ph2DUBb-abVAam8uSVdJIy",
+  chat: env.VITE_KEY_CHAT || "9R-SES-KaS2Eez1lQbPa1U",
+  chats: env.VITE_KEY_CHATS || "OU_5CtElTGc2zWnmUEQ1tO",
+};
+export const MOCK = env.VITE_MOCK === "1";
 export const SHOP_URL = "https://dr-sheths.myshopify.com/products/";
 export const MODE_LABEL = MOCK ? "Mock data" : `Live: ${new URL(platform).host}`;
 
@@ -49,12 +57,12 @@ export function search(p: SearchParams): Promise<SearchResponse> {
   if (p.priceMax != null) q.priceMax = String(p.priceMax);
   const filters = Object.fromEntries(Object.entries(p.filters).filter(([, v]) => v.length));
   if (Object.keys(filters).length) q.filters = JSON.stringify(filters);
-  return getJson(url("search", env.VITE_KEY_SEARCH, q));
+  return getJson(url("search", KEYS.search, q));
 }
 
 export async function suggest(q: string): Promise<Suggestion[]> {
   if (MOCK) return mock.suggest(q);
-  const data = await getJson<Suggestion[] | { suggestions: Suggestion[] }>(url("suggest", env.VITE_KEY_SUGGEST, { q, limit: "8" }));
+  const data = await getJson<Suggestion[] | { suggestions: Suggestion[] }>(url("suggest", KEYS.suggest, { q, limit: "8" }));
   return Array.isArray(data) ? data : data.suggestions ?? [];
 }
 
@@ -99,7 +107,7 @@ export async function loadHistory(chatId: string): Promise<ChatMessage[]> {
   try {
     const visitor = await visitorToken();
     const data = await getJson<{ messages: { role: "user" | "assistant"; text: string }[] }>(
-      url("chats", env.VITE_KEY_CHATS, { chatId }), { headers: { "x-visitor-token": visitor } });
+      url("chats", KEYS.chats, { chatId }), { headers: { "x-visitor-token": visitor } });
     return data.messages.map((m) => ({ role: m.role, text: m.text }));
   } catch { return []; }
 }
