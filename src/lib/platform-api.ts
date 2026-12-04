@@ -90,7 +90,7 @@ const store = {
 async function visitorToken(): Promise<string> {
   const saved = store.get(visitorKey());
   if (saved) return saved;
-  const { visitor } = await getJson<{ visitor: string }>(url("visitor", env.VITE_KEY_VISITOR));
+  const { visitor } = await getJson<{ visitor: string }>(url("visitor", KEYS.visitor));
   store.set(visitorKey(), visitor);
   return visitor;
 }
@@ -118,7 +118,7 @@ export async function chat(chatId: string, message: string, onText: (piece: stri
   const visitor = await visitorToken();
   let res: Response;
   try {
-    res = await fetch(url("chat", env.VITE_KEY_CHAT), {
+    res = await fetch(url("chat", KEYS.chat), {
       method: "POST", signal,
       headers: { "content-type": "application/json", "x-visitor-token": visitor },
       body: JSON.stringify({ chatId, message }),
