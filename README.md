@@ -49,3 +49,11 @@ Both use the same query string and `limit` (default 24).
 - Catalog column: concept meta, Meili query/filter, buckets
 - Legacy column: total hits + facet summary
 - Independent error handling per column
+
+## Helium platform page (search + shop chat)
+
+A second page, at `http://localhost:5174/#/platform?brand=dr-sheths`, demos the platform's public site search and Shop assistant chat. The header toggle switches between it and the compare-backends page. It reuses `SearchBar`, `FilterBar` and `ProductCard`.
+
+- **Mock mode**: with `VITE_KEY_SEARCH` empty (or `VITE_MOCK=1`) it runs on 12 built-in sample products and a scripted streaming chat answer. The corner badge says "Mock data".
+- **Live mode**: set `VITE_PLATFORM_URL`, `VITE_BRAND` and the five keys `VITE_KEY_SEARCH`, `VITE_KEY_SUGGEST`, `VITE_KEY_CHAT`, `VITE_KEY_VISITOR`, `VITE_KEY_CHATS` in `.env` (see `.env.example`), restart `npm run dev`. The badge says "Live: <host>". The platform must allow this site's origin (CORS). `?brand=` in the hash overrides `VITE_BRAND`.
+- **Static deploy** (Vercel/Netlify): `npm run build`, publish `dist`. The hash URL needs no server rewrites.
